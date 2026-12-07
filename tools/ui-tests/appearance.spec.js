@@ -187,6 +187,20 @@ test('page presets inherit global edge padding that the preset does not override
   expect(await css(page.locator('.page'),'paddingBottom')).toBe('24px');
 });
 
+test('independent page edges preserve inheritance and explicit zero',async({page})=>{
+  await show(page,{display:{appearance:{pagePadding:14,pagePaddingTop:3,pagePaddingBottom:30}},pages:[
+    {id:'p',title:'P',appearance:{pagePaddingLeft:0,pagePaddingRight:8},widgets:[{id:'n',type:'note',x:0,y:0,w:12,h:6,options:{}}]}
+  ]});
+  const panel=page.locator('.page');
+  await expect.poll(()=>css(panel,'paddingTop')).toBe('3px');
+  expect(await css(panel,'paddingBottom')).toBe('30px');
+  expect(await css(panel,'paddingLeft')).toBe('0px');
+  expect(await css(panel,'paddingRight')).toBe('8px');
+  const resolved=await page.evaluate(()=>PhoneBoxAppearance.resolve({pagePaddingTop:3},{pagePadding:12,pagePaddingBottom:28}));
+  expect(resolved.pagePaddingTop).toBeUndefined();
+  expect(resolved.pagePaddingBottom).toBe(28);
+});
+
 test('desktop appearance preview applies unsaved changes and Save persists them',async({page})=>{
   await show(page);
   await page.setViewportSize({width:1280,height:1000});

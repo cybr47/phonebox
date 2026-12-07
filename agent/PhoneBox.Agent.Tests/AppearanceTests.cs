@@ -43,6 +43,27 @@ public sealed class AppearanceTests
     });
 
     [Fact]
+    public void PageEdgeOverridesAreBoundedAndNotAllowedOnWidgets() => WithConfig("""
+        {"display":{"appearance":{"pagePadding":14,"pagePaddingTop":-1,"pagePaddingBottom":100}},
+         "pages":[{"id":"p","title":"P","appearance":{"pagePaddingLeft":0,"pagePaddingRight":8},"widgets":[
+          {"type":"note","w":6,"h":6,"appearance":{"pagePaddingTop":12,"pagePaddingBottom":0,"pagePaddingLeft":8,"pagePaddingRight":8}}]}]}
+        """, store =>
+    {
+        var config = store.Get();
+        Assert.Equal(14, config.Display.Appearance!.PagePadding);
+        Assert.Equal(0, config.Display.Appearance.PagePaddingTop);
+        Assert.Equal(32, config.Display.Appearance.PagePaddingBottom);
+        var page = config.Pages.Single();
+        Assert.Equal(0, page.Appearance!.PagePaddingLeft);
+        Assert.Equal(8, page.Appearance.PagePaddingRight);
+        var widget = page.Widgets!.Single().Appearance!;
+        Assert.Null(widget.PagePaddingTop); Assert.Null(widget.PagePaddingRight);
+        Assert.Null(widget.PagePaddingBottom); Assert.Null(widget.PagePaddingLeft);
+        var json = JsonSerializer.SerializeToElement(config.ToPublic(), new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        Assert.Equal(0, json.GetProperty("pages")[0].GetProperty("appearance").GetProperty("pagePaddingLeft").GetInt32());
+    });
+
+    [Fact]
     public void DuplicatedWidgetsHaveIndependentAppearance()
     {
         var original = new WidgetConfig { Type = "note", Appearance = new() { Style = "flat", Font = "mono", FontScale = 125, Radius = 24 } };

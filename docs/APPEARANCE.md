@@ -15,6 +15,7 @@ Open **General → Appearance** for global defaults. Choose a surface preset, th
 | Widget spacing | 0–24 CSS pixels | Global, page |
 | Widget inner padding | 0–24 CSS pixels | Global, page, widget |
 | Page edge padding | 0–32 CSS pixels | Global, page |
+| Top / right / bottom / left page padding | 0–32 CSS pixels per edge | Global, page |
 | Widget border | Inherit / on / off | Global, page, widget |
 | Widget shadow | Inherit / on / off | Global, page, widget |
 
@@ -152,3 +153,5 @@ Supported style values are `default`, `cards`, `flat`, `borderless`, `seamless` 
 `default`, `sans`, `rounded`, `condensed`, `serif` and `mono`, and `fontScale` is clamped between `50` and `200`.
 Omitted/null properties inherit. Zero and false are explicit choices. Imported numeric values are bounded;
 unknown style or font names are discarded, and appearance does not accept arbitrary CSS.
+
+Independent edge values override the uniform page padding at the same scope. Use Inherit to remove an edge override. A page-level uniform value replaces global edge overrides; page-specific edges can then override it. Device safe areas and visible navigation controls may require extra space. Existing layouts without independent edge settings keep their previous padding.

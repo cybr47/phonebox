@@ -123,3 +123,36 @@ body .w .deck-vertical .deck-slider::-webkit-slider-runnable-track {
 body .w .deck-vertical .deck-slider::-webkit-slider-thumb { margin: 0 0 0 -6px; }
 
 body.no-shadows .w[data-widget-shadow] { box-shadow: none !important; }
+
+/* Independent page edges are opt-in. Leave existing uniform padding and old layouts unchanged.
+   A visible navigation control retains clearance; docked page bars already have their own strip. */
+body .page.has-edge-padding {
+  padding-top: max(var(--pb-edge-top, 10px), env(safe-area-inset-top));
+  padding-right: max(var(--pb-edge-right, 14px), env(safe-area-inset-right));
+  padding-bottom: max(var(--pb-edge-bottom, 17px), env(safe-area-inset-bottom));
+  padding-left: max(var(--pb-edge-left, 14px), env(safe-area-inset-left));
+}
+body:not(.pagebar-docked):not(.dots-hidden):not(.controls-top):not(.controls-left):not(.controls-right) .page.has-edge-padding {
+  padding-bottom: max(var(--pb-edge-bottom, 17px), 26px, env(safe-area-inset-bottom));
+}
+body.controls-top .page.has-edge-padding {
+  padding-top: max(var(--pb-edge-top, 17px), env(safe-area-inset-top));
+  padding-bottom: max(var(--pb-edge-bottom, 10px), env(safe-area-inset-bottom));
+}
+body.controls-top:not(.pagebar-docked):not(.dots-hidden) .page.has-edge-padding {
+  padding-top: max(var(--pb-edge-top, 17px), 26px, env(safe-area-inset-top));
+}
+body.controls-left:not(.pagebar-docked):not(.dots-hidden) .page.has-edge-padding {
+  padding-left: max(var(--pb-edge-left, 14px), calc(env(safe-area-inset-left) + 26px));
+  padding-bottom: max(var(--pb-edge-bottom, 10px), env(safe-area-inset-bottom));
+}
+body.controls-right:not(.pagebar-docked):not(.dots-hidden) .page.has-edge-padding {
+  padding-right: max(var(--pb-edge-right, 14px), calc(env(safe-area-inset-right) + 26px));
+  padding-bottom: max(var(--pb-edge-bottom, 10px), env(safe-area-inset-bottom));
+}
+body.pagebar-docked .page.has-edge-padding {
+  padding-bottom: max(var(--pb-edge-bottom, 10px), env(safe-area-inset-bottom));
+}
+body.pagebar-docked.controls-top .page.has-edge-padding {
+  padding-top: max(var(--pb-edge-top, 10px), env(safe-area-inset-top));
+}
