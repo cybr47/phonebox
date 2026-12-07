@@ -5481,7 +5481,7 @@ function appearanceEditor(owner, parents, label, widget = false) {
         h('option', { value: '', selected: owner.appearance?.font == null }, !inheritedFont || inheritedFont === 'default' ? t('s.appearance.originalWidgetFont') : t('s.ap.inheritFont', { font: tl(fontLabels[inheritedFont]) })),
         ...Object.entries(fontLabels).map(([value, text]) => h('option', { value, selected: owner.appearance?.font === value }, tl(text))))));
     const numeric = (key, title, max, fallback, min = 0, step = 1, unit = ' px') => {
-      const value = current[key];
+      const value = current[key] ?? (key.startsWith('pagePadding') && key !== 'pagePadding' ? current.pagePadding : undefined);
       const output = h('output', { style: { minWidth: '80px', fontVariantNumeric: 'tabular-nums' } }, value == null ? tl('Automatic') : value + unit);
       const input = h('input', { type: 'range', min, max, step, value: value ?? fallback, 'aria-label': title, style: { flex: '1', minWidth: '60px' } });
       input.oninput = () => { set(key, Number(input.value)); output.textContent = input.value + unit; };
@@ -5493,7 +5493,13 @@ function appearanceEditor(owner, parents, label, widget = false) {
     numeric('radius', t('s.ap.radius'), 32, 16);
     if (!widget) numeric('gap', t('s.ap.gap'), 24, 8);
     numeric('padding', t('s.ap.padding'), 24, 12);
-    if (!widget) numeric('pagePadding', t('s.ap.pagePadding'), 32, 14);
+    if (!widget) {
+      numeric('pagePadding', t('s.ap.pagePadding'), 32, 14);
+      numeric('pagePaddingTop', tl('Top page padding'), 32, 10);
+      numeric('pagePaddingRight', tl('Right page padding'), 32, 14);
+      numeric('pagePaddingBottom', tl('Bottom page padding'), 32, 17);
+      numeric('pagePaddingLeft', tl('Left page padding'), 32, 14);
+    }
     // The PR's widget appearance controls: colours and fills, plus the per-widget fill override.
     const own = owner.appearance || {};
     const themeColor = cfg.display?.theme === 'white' ? '#000000' : '#ffffff';

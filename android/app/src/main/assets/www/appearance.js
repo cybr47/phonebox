@@ -19,7 +19,8 @@
     serif: 'Georgia, "Times New Roman", "Noto Serif", serif',
     mono: '"Roboto Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   });
-  const limits = { radius: 32, gap: 24, padding: 24, pagePadding: 32 };
+  const edges = ['Top', 'Right', 'Bottom', 'Left'];
+  const limits = { radius: 32, gap: 24, padding: 24, pagePadding: 32, pagePaddingTop: 32, pagePaddingRight: 32, pagePaddingBottom: 32, pagePaddingLeft: 32 };
   const scaledSheets = new WeakSet();
   const skipScale = /^(inherit|initial|unset|revert|revert-layer|xx-small|x-small|small|medium|large|x-large|xx-large|smaller|larger|-?\d*\.?\d+(em|%))$/i;
 
@@ -77,6 +78,9 @@
       if (typeof layer.fontScale === 'number' && Number.isFinite(layer.fontScale)) {
         result.fontScale = Math.max(50, Math.min(200, Math.round(layer.fontScale)));
       }
+      // An explicit uniform value at a nearer scope replaces inherited edge overrides.
+      if (typeof layer.pagePadding === 'number' && Number.isFinite(layer.pagePadding))
+        for (const edge of edges) delete result['pagePadding' + edge];
       for (const [key, max] of Object.entries(limits))
         if (typeof layer[key] === 'number' && Number.isFinite(layer[key])) result[key] = Math.max(0, Math.min(max, Math.round(layer[key])));
       for (const key of ['border', 'shadow']) if (typeof layer[key] === 'boolean') result[key] = layer[key];
@@ -133,7 +137,16 @@
   }
   function page(element, grid, appearance = {}) {
     grid.style.gap = appearance.gap != null ? appearance.gap + 'px' : '';
-    if (appearance.pagePadding != null) {
+    const independent = edges.some(edge => appearance['pagePadding' + edge] != null);
+    element.classList.toggle('has-edge-padding', independent);
+    for (const edge of edges) {
+      const value = independent ? appearance['pagePadding' + edge] ?? appearance.pagePadding : null;
+      const name = '--pb-edge-' + edge.toLowerCase();
+      if (value == null) element.style.removeProperty(name);
+      else element.style.setProperty(name, value + 'px');
+    }
+    if (independent) element.style.padding = '';
+    else if (appearance.pagePadding != null) {
       const n = appearance.pagePadding + 'px';
       element.style.padding = 'max(' + n + ', env(safe-area-inset-top)) max(' + n + ', env(safe-area-inset-right)) max(' + n + ', 17px, env(safe-area-inset-bottom)) max(' + n + ', env(safe-area-inset-left))';
     } else element.style.padding = '';

@@ -10,6 +10,10 @@ public sealed class AppearanceConfig
     public int? Gap { get; set; }
     public int? Padding { get; set; }
     public int? PagePadding { get; set; }
+    public int? PagePaddingTop { get; set; }
+    public int? PagePaddingRight { get; set; }
+    public int? PagePaddingBottom { get; set; }
+    public int? PagePaddingLeft { get; set; }
     public bool? Border { get; set; }
     public bool? Shadow { get; set; }
     public bool? UseGlobalFill { get; set; }
@@ -30,6 +34,10 @@ public sealed class AppearanceConfig
         Gap = widget ? null : Bound(Gap, 24);
         Padding = Bound(Padding, 24);
         PagePadding = widget ? null : Bound(PagePadding, 32);
+        PagePaddingTop = widget ? null : Bound(PagePaddingTop, 32);
+        PagePaddingRight = widget ? null : Bound(PagePaddingRight, 32);
+        PagePaddingBottom = widget ? null : Bound(PagePaddingBottom, 32);
+        PagePaddingLeft = widget ? null : Bound(PagePaddingLeft, 32);
         UseGlobalFill = widget ? UseGlobalFill : null;
         WidgetFill = widget ? Bound(WidgetFill, 100) : null;
         ControlFill = Bound(ControlFill, 100);
